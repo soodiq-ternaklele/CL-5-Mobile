@@ -1,14 +1,32 @@
-
 import { useState } from "react";
 import {
-  View,
-  Text,
+  Alert,
   Pressable,
   StyleSheet,
-  Alert,
+  Text,
+  View,
 } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 import * as Location from "expo-location";
+
+import { Screen } from "@/components/screen";
+import { Gradients, Palette, Radii } from "@/constants/palette";
+
+type InfoRowProps = {
+  label: string;
+  value: string;
+  isLast?: boolean;
+};
+
+function InfoRow({ label, value, isLast = false }: InfoRowProps) {
+  return (
+    <View style={[styles.row, !isLast && styles.rowDivider]}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>
+  );
+}
 
 export default function LocationScreen() {
 
@@ -16,7 +34,7 @@ export default function LocationScreen() {
   const [location, setLocation] =
     useState<Location.LocationObject | null>(null);
 
-  
+
   async function getLocation() {
     try {
       // Meminta izin lokasi
@@ -29,21 +47,21 @@ export default function LocationScreen() {
         return;
       }
 
-      
+
       const currentLocation =
         await Location.getCurrentPositionAsync({});
 
       // Menyimpan hasil lokasi
       setLocation(currentLocation);
 
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Gagal mengambil lokasi.");
     }
   }
 
   // 2.3 MAIN RENDER SECTION
   return (
-    <View style={styles.container}>
+    <Screen scroll topInset={false}>
 
       {/* 4.1 PAGE TITLE */}
       <Text style={styles.title}>
@@ -52,96 +70,154 @@ export default function LocationScreen() {
 
       <Text style={styles.subtitle}>
         Tekan tombol untuk mencari lokasi perangkat anda.
-        </Text>
+      </Text>
 
       {/* 4.2 GET LOCATION BUTTON */}
       <Pressable
-        style={styles.button}
+        style={({ pressed }) => [
+          styles.primaryButton,
+          pressed && styles.pressed,
+        ]}
         onPress={getLocation}
       >
-        <Text style={styles.buttonText}>
+        <Text style={styles.primaryButtonText}>
           Ambil Lokasi
         </Text>
       </Pressable>
 
       {/* 4.3 LOCATION RESULTS */}
       {location && (
-        <View style={styles.result}>
+        <Animated.View entering={FadeInDown.duration(450)} style={styles.result}>
+
+          <View style={styles.resultHeader}>
+            <View style={styles.resultIcon}>
+              <Text style={styles.resultIconText}>📍</Text>
+            </View>
+            <Text style={styles.resultTitle}>Koordinat Perangkat</Text>
+          </View>
 
           {/* 5.1 LATITUDE */}
-          <Text style={styles.label}>Latitude</Text>
-          <Text style={styles.value}>
-            {location.coords.latitude}
-          </Text>
+          <InfoRow
+            label="Latitude"
+            value={location.coords.latitude.toFixed(5)}
+          />
 
           {/* 5.2 LONGITUDE */}
-          <Text style={styles.label}>Longitude</Text>
-          <Text style={styles.value}>
-            {location.coords.longitude}
-          </Text>
+          <InfoRow
+            label="Longitude"
+            value={location.coords.longitude.toFixed(5)}
+          />
 
           {/* 5.3 ACCURACY */}
-          <Text style={styles.label}>Accuracy</Text>
-          <Text style={styles.value}>
-            {location.coords.accuracy ?? "Tidak diketahui"} meter
-          </Text>
+          <InfoRow
+            label="Accuracy"
+            value={
+              location.coords.accuracy != null
+                ? `${Math.round(location.coords.accuracy)} meter`
+                : "Tidak diketahui"
+            }
+            isLast
+          />
 
-        </View>
+        </Animated.View>
       )}
 
-    </View>
+    </Screen>
   );
 }
 
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 25,
-    backgroundColor: "#F4F5F2",
-  },
-
   title: {
-    fontSize: 27,
-    fontWeight: "700",
-    color: "#202A28",
-    marginBottom: 25,
-    letterSpacing: -0.5,
+    fontSize: 30,
+    fontWeight: "800",
+    color: Palette.text,
+    letterSpacing: -0.8,
+    marginBottom: 8,
   },
 
-  button: {
-    backgroundColor: "#285B51",
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: Palette.textMuted,
+    marginBottom: 24,
+    maxWidth: 300,
+  },
+
+  primaryButton: {
+    backgroundColor: Palette.violet,
+    backgroundImage: Gradients.primary,
     paddingVertical: 17,
-    borderRadius: 11,
+    borderRadius: Radii.button,
     alignItems: "center",
   },
 
-  buttonText: {
+  primaryButtonText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "600",
+    fontWeight: "700",
+  },
+
+  pressed: {
+    opacity: 0.82,
+    transform: [{ scale: 0.99 }],
   },
 
   result: {
-    marginTop: 25,
+    marginTop: 24,
     padding: 20,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: Palette.glass,
+    borderRadius: Radii.card,
     borderWidth: 1,
-    borderColor: "#E3E7E2",
+    borderColor: Palette.border,
+  },
+
+  resultHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 6,
+  },
+
+  resultIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: Radii.tile,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Palette.glassStrong,
+  },
+
+  resultIconText: {
+    fontSize: 16,
+  },
+
+  resultTitle: {
+    color: Palette.text,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  row: {
+    paddingVertical: 13,
+  },
+
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.border,
   },
 
   label: {
-    color: "#89918C",
-    fontSize: 13,
-    marginTop: 12,
-    marginBottom: 4,
+    color: Palette.textFaint,
+    fontSize: 12,
+    letterSpacing: 0.4,
+    marginBottom: 5,
+    textTransform: "uppercase",
   },
 
   value: {
-    color: "#2d403a",
+    color: Palette.text,
     fontWeight: "700",
-    fontSize: 16,
+    fontSize: 17,
   },
 });
- 

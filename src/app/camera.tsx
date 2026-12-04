@@ -1,16 +1,19 @@
 import { useState } from "react";
 import {
-  View,
-  Text,
+  ActivityIndicator,
   Pressable,
   StyleSheet,
-  ActivityIndicator,
+  Text,
+  View,
 } from "react-native";
 
 import {
   CameraView,
   useCameraPermissions,
 } from "expo-camera";
+
+import { Screen } from "@/components/screen";
+import { Gradients, Palette, Radii } from "@/constants/palette";
 
 export default function CameraScreen() {
 
@@ -33,34 +36,39 @@ export default function CameraScreen() {
   // Memeriksa status permission
   if (!permission) {
     return (
-      <View style={styles.messageContainer}>
-        <ActivityIndicator size="large" />
-        <Text>Memeriksa permission kamera...</Text>
-      </View>
+      <Screen topInset={false} contentStyle={styles.center}>
+        <ActivityIndicator size="large" color={Palette.cyan} />
+        <Text style={styles.message}>Memeriksa permission kamera...</Text>
+      </Screen>
     );
   }
 
   // Permission belum diberikan
   if (!permission.granted) {
     return (
-      <View style={styles.messageContainer}>
+      <Screen topInset={false} contentStyle={styles.center}>
+        <View style={styles.permissionCard}>
 
-        <Text style={styles.title}>
-          Aplikasi membutuhkan akses kamera
-        </Text>
-
-        <Pressable
-          style={styles.button}
-          onPress={() => {
-            void requestPermission();
-          }}
-        >
-          <Text style={styles.buttonText}>
-            Izinkan Kamera
+          <Text style={styles.title}>
+            Aplikasi membutuhkan akses kamera
           </Text>
-        </Pressable>
 
-      </View>
+          <Pressable
+            style={({ pressed }) => [
+              styles.primaryButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={() => {
+              void requestPermission();
+            }}
+          >
+            <Text style={styles.primaryButtonText}>
+              Izinkan Kamera
+            </Text>
+          </Pressable>
+
+        </View>
+      </Screen>
     );
   }
 
@@ -75,21 +83,26 @@ export default function CameraScreen() {
       />
 
       {/* BUTTON GANTI KAMERA */}
-      <View style={styles.controls}>
+      <View pointerEvents="box-none" style={styles.overlay}>
+        <View style={styles.controlPanel}>
 
-        <Text style={styles.cameraLabel}>
-          Kamera {facing === "back" ? "Belakang" : "Depan"}
-        </Text>
-
-        <Pressable
-          style={styles.button}
-          onPress={toggleCameraFacing}
-        >
-          <Text style={styles.buttonText}>
-            Ganti Kamera
+          <Text style={styles.cameraLabel}>
+            Kamera {facing === "back" ? "Belakang" : "Depan"}
           </Text>
-        </Pressable>
 
+          <Pressable
+            style={({ pressed }) => [
+              styles.primaryButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={toggleCameraFacing}
+          >
+            <Text style={styles.primaryButtonText}>
+              Ganti Kamera
+            </Text>
+          </Pressable>
+
+        </View>
       </View>
 
     </View>
@@ -100,53 +113,86 @@ export default function CameraScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#17201D",
+    backgroundColor: "#000000",
   },
 
   camera: {
     flex: 1,
   },
 
-  controls: {
-    paddingHorizontal: 24,
-    paddingVertical: 22,
-    backgroundColor: "#17201D",
+  overlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: 20,
+  },
+
+  controlPanel: {
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    borderRadius: Radii.card,
+    borderWidth: 1,
+    borderColor: Palette.border,
+    backgroundColor: "rgba(8, 12, 24, 0.72)",
+    gap: 14,
   },
 
   cameraLabel: {
-    color: "#E8EDE9",
+    color: Palette.text,
     fontSize: 14,
     fontWeight: "600",
     textAlign: "center",
-    marginBottom: 15,
   },
 
-  button: {
-    backgroundColor: "#DCE9E1",
+  primaryButton: {
+    backgroundColor: Palette.violet,
+    backgroundImage: Gradients.primary,
     paddingVertical: 16,
-    borderRadius: 11,
+    paddingHorizontal: 20,
+    borderRadius: Radii.button,
     alignItems: "center",
   },
 
-  buttonText: {
-    color: "#23483E",
+  primaryButtonText: {
+    color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "700",
   },
 
-  messageContainer: {
+  pressed: {
+    opacity: 0.82,
+    transform: [{ scale: 0.99 }],
+  },
+
+  center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    padding: 28,
-    backgroundColor: "#F4F5F2",
+    gap: 18,
+  },
+
+  message: {
+    color: Palette.textMuted,
+    fontSize: 14,
+  },
+
+  permissionCard: {
+    width: "100%",
+    maxWidth: 340,
+    padding: 24,
+    borderRadius: Radii.card,
+    borderWidth: 1,
+    borderColor: Palette.border,
+    backgroundColor: Palette.glass,
     gap: 20,
   },
 
   title: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#26332F",
+    fontSize: 19,
+    lineHeight: 27,
+    fontWeight: "700",
+    color: Palette.text,
     textAlign: "center",
   },
 });
